@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en-IN" class="MbZS9q_variable idb-pa_variable h-full antialiased">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Category Rankings · TrueLabel</title>
+  <meta name="description" content="Healthiest and worst-rated Indian packaged food products ranked by WHO and FSSAI guidance using Open Food Facts data.">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/app-styles.css">
+</head>
+<body class="min-h-full flex flex-col">
+  <div class="flex min-h-full flex-1 flex-col">
+    <div class="sticky top-0 z-20 px-3 pt-3 md:px-6">
+      <header class="mx-auto flex max-w-6xl items-center justify-between rounded-2xl bg-yellow px-4 py-2.5 shadow-[0_4px_0_0_var(--brown)] md:px-6">
+        <a href="/" aria-label="TrueLabel home">
+          <span class="flex items-center gap-2"><span class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange text-cream"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="5" width="2" height="14" rx=".5"></rect><rect x="6" y="3" width="3" height="18" rx=".5"></rect><rect x="11" y="6" width="2" height="12" rx=".5"></rect><rect x="15" y="4" width="2" height="16" rx=".5"></rect><rect x="19" y="5" width="3" height="14" rx=".5"></rect></svg></span><span class="font-display text-2xl tracking-tight text-brown">TRUE<span class="text-orange">LABEL</span></span></span>
+        </a>
+        <div class="flex items-center gap-5">
+          <a href="/dashboard" class="text-sm font-extrabold uppercase">Board</a>
+          <a href="/scan" class="whitespace-nowrap rounded-xl border-2 border-brown px-3 py-1.5 text-sm font-extrabold uppercase transition hover:bg-brown hover:text-yellow">Scan a packet</a>
+        </div>
+      </header>
+    </div>
+
+    <main id="rankings-main" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-10 md:px-6 md:pt-12 md:pb-14">
+      <div class="py-20 text-center font-bold text-[var(--muted)]">Loading rankings from Open Food Facts…</div>
+    </main>
+
+    <footer class="px-4 pb-6 text-center text-sm text-[var(--muted)]">
+      Free · No sign-up · General information, not medical advice · Made by
+      <a href="https://akshaymaru.xyz" target="_blank" rel="noopener noreferrer" class="font-bold text-brown underline underline-offset-2">Akshay Maru</a>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { CATEGORIES } from '/lib/scoring.mjs';
+    import { escapeHtml, icons, noodlesSvg, safeImageUrl } from '/js/ui-components.mjs';
+
+    const mainEl = document.getElementById('rankings-main');
+    const slug = (window.location.pathname.match(/\/rankings\/([a-z-]+)/i) || [])[1]?.toLowerCase() || '';
+
+    const verdictBg = {
+      good: 'bg-green-600',
+      okay: 'bg-amber-500',
+      avoid: 'bg-red-600',
+    };
+
+    const rowHtml = (item, rank) => {
+      const img = safeImageUrl(item.image);
+      const sub = [
+        item.brand,
+        item.tags?.length ? `Watch: ${item.tags.join(', ')}` : 'Nothing harmful found',
+      ]
+        .filter(Boolean)
+        .join(' \u00b7 ');
+      return `<li class="relative flex items-center gap-3 rounded-2xl border-2 border-[var(--line)] bg-white p-3 transition hover:border-brown">
+        <span class="font-display w-9 shrink-0 text-center text-xl text-[var(--muted)]">#${rank}</span>
+        ${
+          img
+            ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" class="h-14 w-14 shrink-0 rounded-xl border border-[var(--line)] object-contain p-0.5">`
+            : `<span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-cream">${noodlesSvg(38, true)}</span>`
+        }
+        <div class="min-w-0 flex-1">
+          <a href="/p/${encodeURIComponent(item.code)}" class="line-clamp-2 font-bold leading-snug after:absolute after:inset-0 after:rounded-2xl">${escapeHtml(item.name)}</a>
+          <p class="truncate text-sm text-[var(--muted)]">${escapeHtml(sub)}</p>
+        </div>
+        <span class="${verdictBg[item.verdict] || 'bg-red-600'} shrink-0 rounded-xl px-3 py-1.5 font-display text-2xl leading-none text-white">${item.score}</span>
+      </li>`;
+    };
+
+    fetch(`/api/rankings/${encodeURIComponent(slug)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Category not found');
+        return res.json();
+      })
+      .then((data) => {
+        const label = data.category.label;
+        const items = data.items || [];
+        document.title = `Healthiest and worst ${label.toLowerCase()} in India, ranked · TrueLabel`;
+
+        const best = items.slice(0, 5);
+        const worst = items.length > 5 ? items.slice(-5).reverse() : [];
+        let showAll = false;
+
+        const otherCatsHtml = CATEGORIES.map(
+          (c) => `<a href="/rankings/${encodeURIComponent(c.id)}" class="rounded-full border-2 border-brown px-4 py-1.5 text-sm font-extrabold transition ${
+            c.id === slug ? 'bg-yellow' : 'bg-white hover:bg-yellow/60'
+          }">${escapeHtml(c.label)}</a>`
+        ).join('');
+
+        mainEl.innerHTML = `
+          <a href="/dashboard" class="inline-flex items-center gap-1.5 text-sm font-extrabold uppercase text-orange hover:underline">${icons.arrowLeft(16, 2.8)} Public board</a>
+          <h1 class="font-display mt-3 text-5xl md:text-7xl">${escapeHtml(label)} <span class="text-orange">ranked</span></h1>
+          <p class="mt-2 max-w-2xl text-lg text-[var(--muted)]">${data.total} ${escapeHtml(label.toLowerCase())} sold in India with full label data, scored by the same rules as the scanner. Average score: <b>${data.average}/100</b>.</p>
+
+          <section class="mt-10">
+            <h2 class="font-display text-3xl text-[#16a34a]">Best picks</h2>
+            <ul class="mt-3 flex flex-col gap-2.5">${best.map((item, i) => rowHtml(item, i + 1)).join('') || '<li class="text-[var(--muted)]">No ranked products yet.</li>'}</ul>
+          </section>
+
+          ${
+            worst.length
+              ? `<section class="mt-10">
+                  <h2 class="font-display text-3xl text-red-600">Worst scores</h2>
+                  <ul class="mt-3 flex flex-col gap-2.5">${worst.map((item, i) => rowHtml(item, items.length - i)).join('')}</ul>
+                </section>`
+              : ''
+          }
+
+          ${
+            items.length > 5
+              ? `<section class="mt-8">
+                  <button type="button" id="toggle-all-btn" class="h-12 rounded-xl border-2 border-brown bg-white px-5 font-extrabold uppercase shadow-[0_3px_0_0_var(--brown)]">See all ${items.length}</button>
+                  <ul id="all-items-list" class="mt-4 hidden flex-col gap-2.5">${items.map((item, i) => rowHtml(item, i + 1)).join('')}</ul>
+                </section>`
+              : ''
+          }
+
+          <section class="mt-12">
+            <h2 class="font-display text-2xl">Other categories</h2>
+            <div class="mt-3 flex flex-wrap gap-2">${otherCatsHtml}</div>
+          </section>
+
+          <p class="mt-8 text-sm text-[var(--muted)]">Only products with both an ingredient list and nutrition facts on Open Food Facts are included in category rankings.</p>
+        `;
+
+        const toggleBtn = mainEl.querySelector('#toggle-all-btn');
+        const allList = mainEl.querySelector('#all-items-list');
+        toggleBtn?.addEventListener('click', () => {
+          showAll = !showAll;
+          allList.classList.toggle('hidden', !showAll);
+          allList.classList.toggle('flex', showAll);
+          toggleBtn.textContent = showAll ? 'Hide full list' : `See all ${items.length}`;
+        });
+      })
+      .catch(() => {
+        mainEl.innerHTML = `<div class="py-20 text-center"><h1 class="font-display text-5xl">Category not found</h1><a href="/dashboard" class="mt-6 inline-flex h-12 items-center rounded-xl bg-orange px-6 font-extrabold uppercase text-white shadow-[0_4px_0_0_var(--brown)]">Back to public board</a></div>`;
+      });
+  </script>
+</body>
+</html>

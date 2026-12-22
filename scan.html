@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-IN" class="MbZS9q_variable idb-pa_variable h-full antialiased">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scan a food packet — free ingredient &amp; health check · TrueLabel</title>
+  <meta name="description" content="Scan any Indian packaged food barcode with your camera, upload a photo, or type the number to check harmful ingredients, allergens, nutrition, and healthier swaps.">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/app-styles.css">
+</head>
+<body class="min-h-full flex flex-col">
+  <div class="flex min-h-full flex-1 flex-col overflow-x-hidden">
+    <div class="sticky top-0 z-20 px-3 pt-3 md:px-6">
+      <header class="mx-auto flex max-w-6xl items-center justify-between rounded-2xl bg-yellow px-4 py-2.5 shadow-[0_4px_0_0_var(--brown)] md:px-6">
+        <a href="/" aria-label="TrueLabel home">
+          <span class="flex items-center gap-2"><span class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange text-cream"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="5" width="2" height="14" rx=".5"></rect><rect x="6" y="3" width="3" height="18" rx=".5"></rect><rect x="11" y="6" width="2" height="12" rx=".5"></rect><rect x="15" y="4" width="2" height="16" rx=".5"></rect><rect x="19" y="5" width="3" height="14" rx=".5"></rect></svg></span><span class="font-display text-2xl tracking-tight text-brown">TRUE<span class="text-orange">LABEL</span></span></span>
+        </a>
+        <div class="flex items-center gap-5" id="scan-nav-right">
+          <a href="/dashboard" class="text-sm font-extrabold uppercase">Board</a>
+          <a href="/" class="text-sm font-extrabold uppercase">Home</a>
+        </div>
+      </header>
+    </div>
+
+    <main id="scan-main" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-6 md:py-10"></main>
+
+    <footer class="px-4 pb-6 text-center text-sm text-[var(--muted)]">
+      Free · No sign-up · General information, not medical advice · Made by
+      <a href="https://akshaymaru.xyz" target="_blank" rel="noopener noreferrer" class="font-bold text-brown underline underline-offset-2">Akshay Maru</a>
+    </footer>
+  </div>
+
+  <script src="/vendor/zxing.min.js" defer></script>
+  <script src="/vendor/jspdf.umd.min.js" defer></script>
+  <script type="module" src="/js/scanner.mjs"></script>
+</body>
+</html>

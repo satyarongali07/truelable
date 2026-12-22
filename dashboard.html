@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en-IN" class="MbZS9q_variable idb-pa_variable h-full antialiased">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Public label board — worst-rated packaged foods in India · TrueLabel</title>
+  <meta name="description" content="See what packaged foods India is scanning, the lowest-scoring products, most flagged ingredients, and healthier alternatives by category.">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/app-styles.css">
+</head>
+<body class="min-h-full flex flex-col">
+  <div class="flex min-h-full flex-1 flex-col">
+    <div class="sticky top-0 z-20 px-3 pt-3 md:px-6">
+      <header class="mx-auto flex max-w-6xl items-center justify-between rounded-2xl bg-yellow px-4 py-2.5 shadow-[0_4px_0_0_var(--brown)] md:px-6">
+        <a href="/" aria-label="TrueLabel home">
+          <span class="flex items-center gap-2"><span class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange text-cream"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="5" width="2" height="14" rx=".5"></rect><rect x="6" y="3" width="3" height="18" rx=".5"></rect><rect x="11" y="6" width="2" height="12" rx=".5"></rect><rect x="15" y="4" width="2" height="16" rx=".5"></rect><rect x="19" y="5" width="3" height="14" rx=".5"></rect></svg></span><span class="font-display text-2xl tracking-tight text-brown">TRUE<span class="text-orange">LABEL</span></span></span>
+        </a>
+        <div class="flex items-center gap-5">
+          <a href="/dashboard" class="text-sm font-extrabold uppercase underline decoration-2 underline-offset-4">Board</a>
+          <a href="/scan" class="whitespace-nowrap rounded-xl border-2 border-brown px-3 py-1.5 text-sm font-extrabold uppercase transition hover:bg-brown hover:text-yellow">Scan a packet</a>
+        </div>
+      </header>
+    </div>
+
+    <main id="board-main" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-10 md:px-6 md:pt-12 md:pb-14">
+      <div class="py-20 text-center text-[var(--muted)] font-bold">Loading public board…</div>
+    </main>
+
+    <footer class="px-4 pb-6 text-center text-sm text-[var(--muted)]">
+      Free · No sign-up · General information, not medical advice · Made by
+      <a href="https://akshaymaru.xyz" target="_blank" rel="noopener noreferrer" class="font-bold text-brown underline underline-offset-2">Akshay Maru</a>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { escapeHtml, icons, noodlesSvg, safeImageUrl } from '/js/ui-components.mjs';
+
+    const mainEl = document.getElementById('board-main');
+    const verdictMeta = {
+      good: { bg: 'bg-green-600', label: 'Good' },
+      okay: { bg: 'bg-amber-500', label: 'Sometimes' },
+      avoid: { bg: 'bg-red-600', label: 'Avoid' },
+    };
+
+    const thumbHtml = (img, sizeCls = 'h-12 w-12') => {
+      const s = safeImageUrl(img);
+      return s
+        ? `<img src="${escapeHtml(s)}" alt="" loading="lazy" class="${sizeCls} shrink-0 rounded-xl border border-[var(--line)] bg-white object-contain p-0.5">`
+        : `<span class="flex ${sizeCls} shrink-0 items-center justify-center rounded-xl bg-cream">${noodlesSvg(36, true)}</span>`;
+    };
+
+    fetch('/api/board')
+      .then((res) => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then((data) => {
+        const { stats, lowestScores, categoryComparisons, brandsToWatch, mostFlagged, recentlyShared, categories } = data;
+
+        const lowestHtml = lowestScores
+          .map((item, idx) => {
+            const vm = verdictMeta[item.verdict] || verdictMeta.avoid;
+            const chips = (item.tags || [])
+              .map(
+                (t) => `<span class="rounded-full bg-[var(--paper)] px-2.5 py-0.5 text-xs font-semibold text-[var(--muted)]">${escapeHtml(t)}</span>`
+              )
+              .join('');
+            return `<li class="relative flex items-center gap-3 rounded-2xl border-2 border-[var(--line)] bg-white p-3 transition hover:border-brown md:gap-4 md:p-4">
+              <span class="font-display w-7 shrink-0 text-center text-2xl text-[var(--muted)]">${idx + 1}</span>
+              ${thumbHtml(item.image, 'h-14 w-14')}
+              <div class="min-w-0 flex-1">
+                <a href="/p/${encodeURIComponent(item.code)}" class="line-clamp-1 text-lg font-extrabold leading-snug after:absolute after:inset-0 after:rounded-2xl">${escapeHtml(item.name)}</a>
+                <p class="truncate text-sm text-[var(--muted)]">${escapeHtml([item.brand, `${item.shares} ${item.shares === 1 ? 'share' : 'shares'}`].filter(Boolean).join(' \u00b7 '))}</p>
+                ${chips ? `<div class="mt-1.5 flex flex-wrap gap-1.5">${chips}</div>` : ''}
+              </div>
+              <div class="${vm.bg} flex shrink-0 flex-col items-center justify-center rounded-2xl px-3.5 py-2 text-white">
+                <span class="font-display text-3xl leading-none">${item.score}</span>
+                <span class="text-[11px] font-bold uppercase tracking-wide opacity-90">${vm.label}</span>
+              </div>
+            </li>`;
+          })
+          .join('');
+
+        const compareHtml = categoryComparisons.length
+          ? `<section class="mt-12">
+              <h2 class="font-display text-3xl md:text-4xl">Worst in each category <span class="text-orange">\u2192 better pick</span></h2>
+              <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                ${categoryComparisons
+                  .map(
+                    (c) => `<a href="/rankings/${encodeURIComponent(c.category.id)}" class="flex flex-col gap-3 rounded-3xl border-2 border-brown bg-white p-5 shadow-[0_4px_0_0_var(--brown)] transition hover:-translate-y-0.5">
+                      <span class="text-xs font-extrabold uppercase tracking-wider text-orange">${escapeHtml(c.category.label)}</span>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="line-clamp-1 font-bold">${escapeHtml(c.worst.name)}</span>
+                        <span class="${(verdictMeta[c.worst.verdict] || verdictMeta.avoid).bg} rounded-lg px-2 py-0.5 font-display text-xl text-white">${c.worst.score}</span>
+                      </div>
+                      ${
+                        c.better
+                          ? `<div class="flex items-center justify-between gap-2 border-t border-[var(--line)] pt-2 text-sm">
+                              <span class="line-clamp-1 font-semibold text-green-900">Try: ${escapeHtml(c.better.name)}</span>
+                              <span class="${(verdictMeta[c.better.verdict] || verdictMeta.good).bg} rounded-lg px-2 py-0.5 font-display text-lg text-white">${c.better.score}</span>
+                            </div>`
+                          : `<span class="text-xs font-bold uppercase text-[var(--muted)]">See full ranking \u2192</span>`
+                      }
+                    </a>`
+                  )
+                  .join('')}
+              </div>
+            </section>`
+          : '';
+
+        const brandsHtml = brandsToWatch
+          .map(
+            (b) => `<div class="flex items-center justify-between gap-3 rounded-2xl border-2 border-[var(--line)] bg-white p-4">
+              <div class="min-w-0">
+                <p class="truncate font-extrabold">${escapeHtml(b.brand)}</p>
+                <p class="text-xs text-[var(--muted)]">${b.count} ${b.count === 1 ? 'product' : 'products'} \u00b7 ${b.avoidCount} avoid \u00b7 ${b.shares} ${b.shares === 1 ? 'share' : 'shares'}</p>
+              </div>
+              <span class="font-display shrink-0 text-2xl ${b.avgScore < 40 ? 'text-red-600' : b.avgScore < 70 ? 'text-amber-600' : 'text-green-600'}">${b.avgScore}/100</span>
+            </div>`
+          )
+          .join('');
+
+        const flaggedHtml = mostFlagged
+          .map(
+            (f) => `<span class="inline-flex items-center gap-2 rounded-full border-2 border-[var(--line)] bg-white px-4 py-2 text-sm font-bold">
+              <span>${escapeHtml(f.name)}</span>
+              <span class="rounded-full bg-orange/15 px-2 py-0.5 text-xs font-extrabold text-orange">${f.count} ${f.count === 1 ? 'product' : 'products'}</span>
+            </span>`
+          )
+          .join('');
+
+        const recentHtml = recentlyShared
+          .map((item) => {
+            const vm = verdictMeta[item.verdict] || verdictMeta.avoid;
+            const dateText = item.lastSharedAt
+              ? new Date(item.lastSharedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+              : '';
+            return `<li class="relative flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-white p-3">
+              ${thumbHtml(item.image, 'h-11 w-11')}
+              <div class="min-w-0 flex-1">
+                <a href="/p/${encodeURIComponent(item.code)}" class="line-clamp-1 font-bold after:absolute after:inset-0">${escapeHtml(item.name)}</a>
+                <p class="text-xs text-[var(--muted)]">${escapeHtml([item.brand, dateText].filter(Boolean).join(' \u00b7 '))}</p>
+              </div>
+              <span class="${vm.bg} rounded-xl px-2.5 py-1 font-display text-xl text-white">${item.score}</span>
+            </li>`;
+          })
+          .join('');
+
+        const catPillsHtml = categories
+          .map(
+            (c) => `<a href="/rankings/${encodeURIComponent(c.id)}" class="rounded-full border-2 border-brown bg-white px-4 py-2 text-sm font-extrabold transition hover:bg-yellow">${escapeHtml(c.label)}</a>`
+          )
+          .join('');
+
+        mainEl.innerHTML = `
+          <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <span class="inline-flex items-center gap-2 rounded-full bg-yellow px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
+                <span class="h-2 w-2 rounded-full bg-red-600 animate-pulse"></span> Public board
+              </span>
+              <h1 class="font-display mt-3 text-5xl md:text-7xl">What India is <span class="text-orange">scanning</span></h1>
+              <p class="mt-2 max-w-xl text-lg text-[var(--muted)]">Anonymously shared packaged food checks scored against WHO and FSSAI guidance.</p>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-2xl border-2 border-brown bg-white px-4 py-3 text-center shadow-[0_3px_0_0_var(--brown)]">
+                <p class="font-display text-3xl text-brown">${stats.productCount}</p>
+                <p class="text-[11px] font-extrabold uppercase text-[var(--muted)]">Products</p>
+              </div>
+              <div class="rounded-2xl border-2 border-brown bg-white px-4 py-3 text-center shadow-[0_3px_0_0_var(--brown)]">
+                <p class="font-display text-3xl text-brown">${stats.totalShares}</p>
+                <p class="text-[11px] font-extrabold uppercase text-[var(--muted)]">Shares</p>
+              </div>
+              <div class="rounded-2xl border-2 border-brown bg-red-600 px-4 py-3 text-center text-white shadow-[0_3px_0_0_var(--brown)]">
+                <p class="font-display text-3xl">${stats.avoidPercent}%</p>
+                <p class="text-[11px] font-extrabold uppercase opacity-90">Avoid</p>
+              </div>
+            </div>
+          </div>
+
+          <section class="mt-10">
+            <h2 class="font-display text-3xl md:text-4xl">Lowest <span class="text-red-600">scores</span></h2>
+            <ul class="mt-4 flex flex-col gap-3">${lowestHtml}</ul>
+          </section>
+
+          ${compareHtml}
+
+          <div class="mt-12 grid gap-8 md:grid-cols-2">
+            <section>
+              <h2 class="font-display text-3xl">Brands to <span class="text-orange">watch</span></h2>
+              <div class="mt-4 flex flex-col gap-2.5">${brandsHtml}</div>
+            </section>
+            <section>
+              <h2 class="font-display text-3xl">Recently <span class="text-orange">shared</span></h2>
+              <ul class="mt-4 flex flex-col gap-2.5">${recentHtml}</ul>
+            </section>
+          </div>
+
+          <section class="mt-12">
+            <h2 class="font-display text-3xl">Most flagged <span class="text-orange">ingredients</span></h2>
+            <div class="mt-4 flex flex-wrap gap-2">${flaggedHtml}</div>
+          </section>
+
+          <section class="mt-12">
+            <h2 class="font-display text-3xl">Rankings by <span class="text-orange">category</span></h2>
+            <div class="mt-4 flex flex-wrap gap-2">${catPillsHtml}</div>
+          </section>
+
+          <section class="doodles mt-12 flex flex-col items-center justify-between gap-4 rounded-3xl border-2 border-brown bg-yellow p-8 text-center shadow-[0_6px_0_0_var(--brown)] md:flex-row md:text-left">
+            <div>
+              <h2 class="font-display text-4xl">Add a product to the board</h2>
+              <p class="mt-1 font-semibold text-brown/80">Scan a barcode and share the score anonymously in one tap.</p>
+            </div>
+            <a href="/scan" class="inline-flex h-14 items-center gap-2 rounded-xl bg-orange px-7 font-extrabold uppercase text-white shadow-[0_4px_0_0_var(--brown)]">Scan now ${icons.arrowRight(18, 2.8)}</a>
+          </section>
+
+          <p class="mt-8 text-center text-sm text-[var(--muted)]">How this works: This local board persists anonymous barcode shares in <code>data/board.json</code> and scores every product with the same WHO &amp; FSSAI rules as the scanner.</p>
+        `;
+      })
+      .catch(() => {
+        mainEl.innerHTML = `<div class="py-20 text-center"><h1 class="font-display text-4xl">Could not load public board</h1><p class="mt-2 text-[var(--muted)]">Please refresh to try again.</p></div>`;
+      });
+  </script>
+</body>
+</html>

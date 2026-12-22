@@ -1,0 +1,5 @@
+sitepeel-archive.zip
+data/cache/
+data/board.json
+.git/
+*.log

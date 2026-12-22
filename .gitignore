@@ -1,0 +1,9 @@
+node_modules/
+public/
+data/cache/
+data/board.json
+.vercel/
+.env
+.env.local
+.env.*.local
+*.log
