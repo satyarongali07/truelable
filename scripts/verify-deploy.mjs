@@ -61,6 +61,7 @@ for (const file of scanTargets) {
   const content = fs.readFileSync(file, 'utf8');
   assert.ok(!content.includes('truelabel-flame.vercel.app'), `Found truelabel-flame.vercel.app in ${file}`);
   assert.ok(!content.includes('127.0.0.1'), `Found 127.0.0.1 in ${file}`);
+  assert.ok(!/akshay|maru/i.test(content), `Found Akshay Maru reference in ${file}`);
 }
 console.log(`OK ${scanTargets.length} built files clean of hardcoded dev/source URLs`);
 

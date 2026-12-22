@@ -93,7 +93,7 @@ export const icons = {
 };
 
 export function renderSimpleFooter() {
-  return `<footer class="px-4 pb-6 text-center text-sm text-[var(--muted)]">Free · No sign-up · General information, not medical advice · Made by <a href="https://akshaymaru.xyz" target="_blank" rel="noopener noreferrer" class="font-bold text-brown underline underline-offset-2">Akshay Maru</a></footer>`;
+  return `<footer class="px-4 pb-6 text-center text-sm text-[var(--muted)]">Free · No sign-up · General information, not medical advice · Made by <span class="font-bold text-brown underline underline-offset-2">Satya</span></footer>`;
 }
 
 export function formatWhatsAppText(report, shareUrl, VERDICT_META) {

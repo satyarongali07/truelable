@@ -83,6 +83,10 @@ const exactHtmlReplacements = [
     '<span style="border-radius: 8px; padding: 0px 4px; font-weight: 700; background: rgba(220, 38, 38, 0.2); box-shadow: rgb(220, 38, 38) 0px -4px 0px inset;">(INS 621)</span>',
   ],
   [
+    '<a href="https://akshaymaru.xyz/" rel="noopener noreferrer" class="font-extrabold text-yellow underline decoration-2 underline-offset-4 hover:text-orange">Akshay Maru</a>',
+    '<span class="font-extrabold text-yellow underline decoration-2 underline-offset-4">Satya</span>',
+  ],
+  [
     'style="display: flex; align-items: center; gap: 10px; background: rgb(255, 255, 255); border: 3px solid rgb(245, 158, 11); border-radius: 999px; padding: 8px 18px; font-size: 24px; opacity: 0.25; translate: 0px 8.93052px;"',
     'style="display: flex; align-items: center; gap: 10px; background: rgb(255, 255, 255); border: 3px solid rgb(245, 158, 11); border-radius: 999px; padding: 8px 18px; font-size: 24px; opacity: 1; translate: 0px;"',
   ],
@@ -149,6 +153,7 @@ fs.copyFileSync(path.join(root, 'lib', 'scoring.mjs'), path.join(publicLibDir, '
 for (const file of ['index.html', 'scan.html', 'product.html', 'dashboard.html', 'rankings.html', 'styles.css', 'app-styles.css']) {
   const text = fs.readFileSync(path.join(publicDir, file), 'utf8');
   assert.ok(!text.includes('truelabel-flame.vercel.app'), `Stale truelabel-flame.vercel.app reference found in public/${file}`);
+  assert.ok(!/akshay|maru/i.test(text), `Stale Akshay Maru reference found in public/${file}`);
 }
 
 console.log('Assembled clean public/ output directory for Vercel deployment.');
