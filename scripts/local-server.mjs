@@ -1,10 +1,10 @@
-import http from 'node:http';
+﻿import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fetchProductByCode, fetchCategoryRankings, computeSwaps } from './lib/off-client.mjs';
-import { getBoardSummary, shareToBoard } from './lib/board-store.mjs';
-import { generateCardSvg } from './lib/card-svg.mjs';
-import { scoreProduct } from './lib/scoring.mjs';
+import { fetchProductByCode, fetchCategoryRankings, computeSwaps } from '../lib/off-client.mjs';
+import { getBoardSummary, shareToBoard } from '../lib/board-store.mjs';
+import { generateCardSvg } from '../lib/card-svg.mjs';
+import { scoreProduct } from '../lib/scoring.mjs';
 
 const ROOT = process.cwd();
 const PORT = Number(process.env.PORT || 4173);

@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "description": "Free food label scanner and ingredient checker for India",
   "type": "module",
-  "engines": {
-    "node": ">=22.0.0"
-  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/serve.mjs",

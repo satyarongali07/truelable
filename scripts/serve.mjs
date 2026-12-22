@@ -1,4 +1,4 @@
-import { createAppServer } from '../server.mjs';
+import { createAppServer } from './local-server.mjs';
 
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '127.0.0.1';
